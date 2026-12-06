@@ -38,6 +38,25 @@ const metricValue=(w,metric)=>{assert.ok(METRICS.includes(metric));let v=w[metri
 const sample=(w,metric)=>({seed:w.seed,tick:w.tick,metric,metricValue:clean(metricValue(w,metric)),population:clean(w.population),
  food:clean(w.food),water:clean(w.water),energy:clean(w.energy),carbon:clean(w.carbon),biodiversity:clean(w.biodiversity),
  civicValid:civicAudit(w).valid,seriesLength:w.series.length});
+const SETTLEMENT_FIELDS=['p','food','water','energy','wealth','knowledge','infected','trait'];
+// Dense indexed settlement review: Array.prototype.every skips holes, so a sparse export could pass.
+const settlementDefect=towns=>{
+ if(!Array.isArray(towns)||towns.length!==SITE_COUNT)return `expected ${SITE_COUNT} settlement records`;
+ for(let i=0;i<SITE_COUNT;i++){
+  if(!Object.prototype.hasOwnProperty.call(towns,i))return `settlement record ${i} is a sparse-array hole`;
+  const t=towns[i];if(!t||typeof t!=='object'||Array.isArray(t))return `settlement record ${i} is not a plain object`;
+  for(const k of SETTLEMENT_FIELDS)if(!finite(t[k])||t[k]<0)return `settlement record ${i} field ${k} is invalid`;
+ }
+ return null;
+};
+function executeRun(seed,policy,steps,simulateFn=simulate){
+ assert.ok(Number.isInteger(steps)&&steps>=1&&steps<=1000);
+ const w=simulateFn(seed,policy,steps);assert.equal(w.tick,steps);
+ const check=civicAudit(w);assert.ok(check.valid,`civic audit failed: ${check.issues.join(';')}`);
+ for(const m of METRICS)assert.ok(finite(metricValue(w,m)),`${m} not finite`);
+ const defect=settlementDefect(w.towns);assert.equal(defect,null,`settlement review failed: ${defect}`);
+ return w;
+}
 function makePolicies(r){
  const primary=r.axis,secondary=r.otherAxis;
  assert.ok(POLICY.includes(primary)&&POLICY.includes(secondary)&&primary!==secondary);
@@ -49,22 +68,19 @@ function makePolicies(r){
  extreme=policyOf({...baseline,[primary]:r.variant%2?1:0,[secondary]:r.variant%3?0:1});
  return {baseline,p1,p2,p3,p4,extreme,mutation};
 }
-function run(r){
- let cached=new Map(),executionCount=0;
+export function run(r,{simulateFn=simulate}={}){
+ // uniqueWorldStates counts distinct cache keys; simulateCalls counts engine executions actually
+ // performed. They differ whenever a cached state stands in for a simulation.
+ let cached=new Map(),uniqueWorldStates=0,simulateCalls=0;
+ function materialize(seed,policy,steps){simulateCalls++;return executeRun(seed,policy,steps,simulateFn)}
  function world(seed,policy,steps=r.steps){
   const key=`${seed}|${steps}|${POLICY.map(a=>policy[a].toFixed(6)).join(',')}`;
-  if(!cached.has(key)){
-   assert.ok(Number.isInteger(steps)&&steps>=1&&steps<=1000);
-   const w=simulate(seed,policy,steps);assert.equal(w.tick,steps);
-   const check=civicAudit(w);assert.ok(check.valid,`civic audit failed: ${check.issues.join(';')}`);
-   for(const m of METRICS)assert.ok(finite(metricValue(w,m)),`${m} not finite`);
-   assert.equal(w.towns.length,SITE_COUNT);
-   cached.set(key,w);executionCount++;
+  if(!cached.has(key)){cached.set(key,materialize(seed,policy,steps));uniqueWorldStates++;
   }
   return cached.get(key);
  }
+ function independent(seed,policy,steps=r.steps){return materialize(seed,policy,steps)}
  const p=makePolicies(r),S=r.seed,M=r.metric,n=r.steps,d=r.amplitude;
- const A=(seed,policy,steps=n)=>sample(world(seed,policy,steps),M);
  const U=(seed,policy,steps=n)=>normal(metricValue(world(seed,policy,steps),M),M);
  const SEEDS=[S,S+11,S+23,S+47,S+91];
  const policyGrid=[p.baseline,p.p1,p.p2,p.p3,p.p4];
@@ -84,8 +100,14 @@ function run(r){
   const u00=U(S,p.baseline),u10=U(S,p.p1),u01=U(S,p.p2),u11=U(S,p.p3);
   detail={design:'two-axis factorial interaction',axis:[r.axis,r.otherAxis],interaction:clean(u11-u10-u01+u00),quadrants:[u00,u10,u01,u11]};break;}
  case 'placebo-falsification':{
-  const value=U(S,p.p1),other=U(S,p.p1);assert.equal(value,other);
-  detail={design:'identical treatment placebo',difference:clean(other-value),pass:true,replayDigest:SHA(A(S,p.p1))};break;}
+  // One memoised read plus one cache-bypassing execution: a cache hit can never stand in for replay.
+  const q=p.p1,first=world(S,q),second=independent(S,q);
+  const firstDigest=SHA(sample(first,M)),secondDigest=SHA(sample(second,M));
+  const value=normal(metricValue(first,M),M),other=normal(metricValue(second,M),M);
+  assert.equal(firstDigest,secondDigest,`PLACEBO_FALSIFICATION_DIVERGENCE: independent simulations disagree (${firstDigest.slice(0,12)} vs ${secondDigest.slice(0,12)})`);
+  detail={design:'identical-treatment placebo, two independent simulations with the second bypassing the world cache',
+   firstDigest,secondDigest,difference:clean(other-value),divergent:firstDigest!==secondDigest,pass:true,
+   distinctParameterKeys:cached.size,cacheBypassedSecondRun:true};break;}
  case 'shock-recovery':{
   const before=U(S,p.baseline,Math.max(10,Math.floor(n/2))),during=U(S,p.extreme,n),after=U(S,p.extreme,Math.min(800,n+35));
   detail={design:'synthetic intervention stress trajectories, not real post-shock recovery',before,during,after,delta:clean(after-during)};break;}
@@ -150,7 +172,7 @@ function run(r){
   const weights=[.5,.3,.2];const grid=policyGrid.map((q,index)=>({index,score:clean(weights[0]*U(S,q)+weights[1]*normal(metricValue(world(S,q),alt),alt)+weights[2]*normal(metricValue(world(S,q),third),third))}));
   grid.sort((a,b)=>b.score-a.score||a.index-b.index);detail={design:'explicit synthetic three-objective scalarization',metrics:[M,alt,third],weights,grid,winner:grid[0].index};break;}
  case 'exact-replay':{
-  const q=p.p1;const a=world(S,q);const b=simulate(S,q,n);assert.deepEqual(sample(a,M),sample(b,M));
+  const q=p.p1;const a=world(S,q);const b=independent(S,q);assert.deepEqual(sample(a,M),sample(b,M));
   detail={design:'seed-exact replication of same simulation',first:SHA(sample(a,M)),second:SHA(sample(b,M)),pass:true};break;}
  case 'chunk-equivalence':{
   const q=p.p2;const a=createWorld(S,q),first=Math.max(1,Math.floor(n/3));advanceWorld(a,first);advanceWorld(a,n-first);
@@ -171,7 +193,7 @@ function run(r){
   detail={design:'fault injection detected by independent engineering court',status:'detected',failedChecks:check.rows.filter(x=>x.status==='fail').map(x=>x.id),modelValidatedForRealWorld:false};break;}
  default:throw Error('Unsupported experimental method '+r.method);
  }
- const verification={caseId:r.id,method:r.method,metric:M,seed:S,horizon:n,uniqueWorldStates:executionCount,
+ const verification={caseId:r.id,method:r.method,metric:M,seed:S,horizon:n,uniqueWorldStates,simulateCalls,
   data:detail,claim:'synthetic engineering research only',productionAuthorized:false,autoPromoted:false};
  const signature=SHA(verification);return {verification,sha256:signature};
 }
@@ -211,4 +233,5 @@ function main(){
   `## ${id} — ${r.stage} / ${r.method} / ${r.metric}\n\nSynthetic experiment recorded. SHA256: \`${evidence.sha256}\`. No scientific or production certification.\n`)}
  console.log(JSON.stringify({id,status:'passed',sha256:evidence.sha256,output:path}));
 }
-try{main()}catch(e){console.error(e.stack||String(e));process.exitCode=1;}
+const invokedDirectly=!!process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url);
+if(invokedDirectly){try{main()}catch(e){console.error(e.stack||String(e));process.exitCode=1;}}

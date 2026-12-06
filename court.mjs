@@ -19,6 +19,8 @@ const settlementDefect=towns=>{
  }
  return null;
 };
+// Replay is only safe for a nonnegative integer turn and a caller-supplied nonnegative integer budget.
+const validTurn=t=>Number.isSafeInteger(t)&&t>=0;
 const summary=w=>JSON.stringify({version:w.engine,tick:w.tick,seed:w.seed,policy:w.policy,
  totals:[w.population,w.food,w.water,w.energy,w.knowledge,w.wealth,w.infected,round(w.carbon),round(w.biodiversity)],
  towns:w.towns.map(t=>[round(t.p),round(t.food),round(t.water),round(t.energy),round(t.wealth),round(t.knowledge),round(t.infected),round(t.trait)]),
@@ -28,11 +30,13 @@ export function runCourt(world,{replayLimit=5000}={}){
  const rows=[];const check=(id,label,ok,evidence)=>rows.push({id,label,status:ok?'pass':'fail',evidence});
  const civic=civicAudit(world);
  const defect=settlementDefect(world.towns);
- check('G01','World schema and coordinate topology',Array.isArray(world.sites)&&world.sites.length===SITE_COUNT&&Array.isArray(world.near)&&world.near.length===SITE_COUNT&&defect===null,
-  defect?`Settlement review failed: ${defect}`:`${world.sites.length} regions / ${world.near.length} neighbor maps`);
+ const tickValid=validTurn(world.tick),limitValid=validTurn(replayLimit);
+ const effectiveReplayLimit=limitValid?Math.min(replayLimit,5000):0;
+ check('G01','World schema and coordinate topology',Array.isArray(world.sites)&&world.sites.length===SITE_COUNT&&Array.isArray(world.near)&&world.near.length===SITE_COUNT&&tickValid&&defect===null,
+  defect?`Settlement review failed: ${defect}`:`${world.sites.length} regions / ${world.near.length} neighbor maps; turn ${tickValid?world.tick:'invalid'}`);
  check('G02','Nonnegative and finite settlement resources',defect===null,
   defect?`Settlement review failed: ${defect}`:'Every settlement is a dense plain record with finite nonnegative resources');
- check('G03','Civilization headcount reconciles',defect===null&&Math.abs(world.population-world.towns.reduce((a,t)=>a+t.p,0))<1e-6,
+ check('G03','Civilization headcount reconciles',defect===null&&Number.isFinite(world.population)&&Math.abs(world.population-world.towns.reduce((a,t)=>a+t.p,0))<1e-6,
   defect?`Settlement review failed: ${defect}`:'Regional populations sum to world total');
  check('G04','Fiscal ledger remains balanced',civic.valid&&Math.abs(civic.fiscalResidual)<1e-5,
   `${civic.balancedEntries} double-entry records; residual ${civic.fiscalResidual}`);
@@ -42,9 +46,11 @@ export function runCourt(world,{replayLimit=5000}={}){
   `${world.society.corridors.length} unique cross-settlement corridors`);
  // Recreate from seed and policy rather than trusting exported/saved states.
  if(defect!==null)rows.push({id:'G07',label:'Exact seed-based replay',status:'fail',evidence:`Settlement review failed: ${defect}`});
- else if(world.tick<=replayLimit){const replay=advanceWorld(createWorld(world.seed,world.policy),world.tick);
+ else if(!tickValid)rows.push({id:'G07',label:'Exact seed-based replay',status:'blocked',evidence:'Invalid world tick prevents safe replay'});
+ else if(!limitValid)rows.push({id:'G07',label:'Exact seed-based replay',status:'blocked',evidence:'Invalid replay limit'});
+ else if(world.tick<=effectiveReplayLimit){const replay=advanceWorld(createWorld(world.seed,world.policy),world.tick);
   check('G07','Exact seed-based replay',summary(replay)===summary(world),`Two independent runs, ${world.tick} turns, exact canonical state comparison`);
- }else rows.push({id:'G07',label:'Exact seed-based replay',status:'blocked',evidence:`Replay limit ${replayLimit} turns exceeded`});
+ }else rows.push({id:'G07',label:'Exact seed-based replay',status:'blocked',evidence:`Replay limit ${effectiveReplayLimit} turns exceeded`});
  const seed=world.seed;const keyA=noise(seed,25,3,7),keyB=noise(seed,25,3,7);
  check('G08','Keyed exogenous signals reproduce',keyA===keyB,'Identical seed / time / region / channel produce identical draws');
  // Source access and data rights are absent. Do not promote uncalibrated outputs.

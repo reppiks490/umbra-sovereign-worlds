@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorld,simulate,DEFAULT_POLICY} from '../engine.mjs';
+import {createWorld,advanceWorld,simulate,DEFAULT_POLICY} from '../engine.mjs';
 import {runCourt} from '../court.mjs';
 
 test('court passes the eight engineering checks for a normal world and blocks real validation',()=>{
@@ -81,4 +81,36 @@ test('sparse settlements fail even when the replay budget is exceeded',()=>{
  assert.equal(r.rows.find(x=>x.id==='G01').status,'fail');
  assert.equal(r.rows.find(x=>x.id==='G02').status,'fail');
  assert.equal(r.rows.find(x=>x.id==='G07').status,'fail');
+});
+test('court rejects a non-numeric world headcount even when it coerces to the settlement sum',()=>{
+ const w=simulate(94,DEFAULT_POLICY,20);
+ w.population=String(w.towns.reduce((a,t)=>a+t.p,0));
+ const r=runCourt(w,{replayLimit:0});
+ assert.equal(r.rows.find(x=>x.id==='G03').status,'fail');
+ assert.ok(r.counts.fail>=1);
+});
+test('malformed world ticks produce structured rows instead of throwing',()=>{
+ for(const tick of ['10',10.5,-1,NaN,Infinity]){
+  const w=simulate(95,DEFAULT_POLICY,10);w.tick=tick;
+  const r=runCourt(w,{replayLimit:50});
+  assert.equal(r.rows.find(x=>x.id==='G01').status,'fail',String(tick));
+  assert.equal(r.rows.find(x=>x.id==='G07').status,'blocked',String(tick));
+ }
+});
+test('invalid replay budgets block replay without invalidating a sound world',()=>{
+ for(const replayLimit of [-1,0.5,NaN,Infinity,'50',null]){
+  const w=simulate(97,DEFAULT_POLICY,10);
+  const r=runCourt(w,{replayLimit});
+  assert.equal(r.rows.find(x=>x.id==='G01').status,'pass',String(replayLimit));
+  assert.equal(r.rows.find(x=>x.id==='G07').status,'blocked',String(replayLimit));
+  assert.match(r.rows.find(x=>x.id==='G07').evidence,/Invalid replay limit/);
+ }
+});
+test('replay budget above the engine cap blocks instead of throwing on a valid long world',()=>{
+ const w=advanceWorld(advanceWorld(createWorld(96,DEFAULT_POLICY),5000),1);
+ const r=runCourt(w,{replayLimit:6000});
+ assert.equal(w.tick,5001);
+ assert.equal(r.rows.find(x=>x.id==='G01').status,'pass');
+ assert.equal(r.rows.find(x=>x.id==='G07').status,'blocked');
+ assert.match(r.rows.find(x=>x.id==='G07').evidence,/5000/);
 });

@@ -13,7 +13,7 @@ New standalone web prototype **UMBRA Ω Sovereign Worlds v4**. Entry: `index.htm
 
 **First:** obtain official UMBRA source repository and site deployment pipeline; run a baseline snapshot before integrating, make a change branch, protect original history, and verify tests/diff. No force pushes.
 
-**Second:** separate engine simulation and renderer with a proper hosted ESM build/instrumentation; use browser hardware tests, control CPU/GPU budget, avoid misleading FPS targets.
+**Second:** separate engine simulation and renderer with a proper hosted EMS build/instrumentation; use browser hardware tests, control CPU/GPU budget, avoid misleading FPS targets.
 
 **Third:** pursue research gates in `docs/ROADMAP.md`, starting with true append-only world persistence, bitemporal event provenance, empirical calibration if intended for scientific claims, and agent-based person-level models only with explicit design and independent verification.
 
@@ -25,7 +25,7 @@ Engine tests 12/12 pass. Three browser-size smoke checks pass under inline test 
 
 ## 2026-12-06 — Court settlement density (issue #20)
 
-`court.mjs` G01/G02/G03 now share one fail-closed settlement review (`settlementDefect`) that rejects sparse-array holes, non-plain records and non-finite/negative fields; G07 fails rather than degrading to `blocked` when the settlement set is malformed. `runCourt` returns structured rows for malformed imported worlds instead of throwing. Branch `fix/issue-20-sparse-settlements`; see `docs/VERIFICATION.md` for the RED/GREEN record. No engine, replay or civic semantics changed.
+`court.mjs` G01/G02/G03 now share one fail-closed settlement review (`settlementDefect`) that rejects sparse-array holes, non-plain records and non-finite/negative fields; G07 fails rather than degrading to `blocked` when the settlement set is malformed. G01 also rejects a non-integer or negative turn, G03 rejects a non-numeric world headcount even when it coerces to the settlement sum, and G07 blocks (never throws) for an invalid turn or caller replay budget while clamping a valid budget to the engine's 5000-turn replay cap. `runCourt` returns structured rows for malformed settlement, turn and budget data instead of throwing; it throws only when the world is missing or carries an unsupported `ENGINE_VERSION`. Branch `fix/issue-20-sparse-settlements`; see `docs/VERIFICATION.md` for the RED/GREEN record. No engine, replay or civic semantics changed.
 
 ## Stop / release criteria
 

@@ -13,14 +13,15 @@
 
 - `settlementDefect()` requires a real array of exactly `SITE_COUNT` own-index records; each must be a plain object with finite, nonnegative `p, food, water, energy, wealth, knowledge, infected, trait`.
 - G01 (schema/topology), G02 (resources) and G03 (headcount) all fail on the same defect. A hole can no longer pass a `.length` or `.every` check, because `Array.prototype.every`/`reduce` skip holes; the review uses an indexed loop with `hasOwnProperty`.
-- G07 fails, instead of degrading to `blocked`, when the settlement set is malformed. `runCourt` still returns structured rows rather than throwing: it throws only when the world is missing or carries an unsupported `ENGINE_VERSION`.
+- G07 fails, instead of degrading to `blocked`, when the settlement set is malformed. An invalid (non-safe-integer or negative) world `tick` fails G01 and blocks G07; an invalid caller `replayLimit` blocks G07 with `Invalid replay limit`; a valid budget above the engine's 5000-turn replay cap blocks with the cap in the evidence instead of calling `advanceWorld` out of range. `runCourt` returns structured rows for all of these rather than throwing: it throws only when the world is missing or carries an unsupported `ENGINE_VERSION`.
+- G03 additionally requires `Number.isFinite(world.population)`, so a non-numeric headcount cannot pass by coercion even when it equals the settlement sum.
 - Valid worlds are unchanged: the normal-world acceptance still reports 8 pass / 0 fail / 5 blocked, and bounded replay still reports `blocked` for `tick > replayLimit`.
 
-Adversarial coverage added in `tests/court.test.mjs`: sparse hole, explicit `undefined`, `null`, missing field, non-finite field, and sparse with `tick > replayLimit`. Observed before the fix: 4 of the 6 new tests failed (G01 reported `pass` for holes; `undefined`/`null` threw `TypeError`).
+Adversarial coverage added in `tests/court.test.mjs`: sparse hole, explicit `undefined`, `null`, missing field, non-finite field, sparse with `tick > replayLimit`, coerced non-numeric headcount, malformed turns, invalid budgets and a budget above the engine cap. Observed before the fix: 4 of the 6 original new tests failed (G01 reported `pass` for holes; `undefined`/`null` threw `TypeError`), and 4 further tests failed before the turn/budget/headcount gating.
 
 ```bash
-node --test tests/court.test.mjs   # 13/13 pass
-node --test tests/*.test.mjs       # 37/37 pass
+node --test tests/court.test.mjs   # 17/17 pass
+node --test tests/*.test.mjs       # 41/41 pass
 ```
 
 ## Explicit nonclaims

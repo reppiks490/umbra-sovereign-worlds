@@ -23,6 +23,10 @@ New standalone web prototype **UMBRA Ω Sovereign Worlds v4**. Entry: `index.htm
 
 Engine tests 12/12 pass. Three browser-size smoke checks pass under inline test harness. Source import with secure browser context and production network hosting remain untested. No live site changes/deploys. Model fidelity not validated.
 
+## 2026-12-06 — Court settlement density (issue #20)
+
+`court.mjs` G01/G02/G03 now share one fail-closed settlement review (`settlementDefect`) that rejects sparse-array holes, non-plain records and non-finite/negative fields; G07 fails rather than degrading to `blocked` when the settlement set is malformed. `runCourt` returns structured rows for malformed imported worlds instead of throwing. Branch `fix/issue-20-sparse-settlements`; see `docs/VERIFICATION.md` for the RED/GREEN record. No engine, replay or civic semantics changed.
+
 ## Stop / release criteria
 
 Never claim a branch/PR/merge/hosting release exists without checking provider responses. All published claims must map to code and test evidence; mobile appearance is not a performance guarantee. Keep financial integrations opt-in and sandbox-only until a separate mandate and compliance controls. See `AGENTS.md` for guardrails.

@@ -3,6 +3,22 @@ import {createWorld,advanceWorld,pairedExperiment,noise,SITE_COUNT,ENGINE_VERSIO
 import {civicAudit} from './society.mjs';
 const safe=x=>Number.isFinite(x)&&x>=0;
 const round=x=>Math.round(x*1e6)/1e6;
+const SETTLEMENT_FIELDS=['p','food','water','energy','wealth','knowledge','infected','trait'];
+const isPlainRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
+// Fail-closed settlement review. Array.prototype.every/reduce skip holes, so a sparse array can
+// keep .length === SITE_COUNT while missing records. A hole, a non-plain record or a bad field
+// is a defect for every check that depends on the settlement set.
+const settlementDefect=towns=>{
+ if(!Array.isArray(towns))return 'settlements are not an array';
+ if(towns.length!==SITE_COUNT)return `expected ${SITE_COUNT} settlement records, found ${towns.length}`;
+ for(let i=0;i<SITE_COUNT;i++){
+  if(!Object.prototype.hasOwnProperty.call(towns,i))return `settlement record ${i} is a sparse-array hole`;
+  const t=towns[i];
+  if(!isPlainRecord(t))return `settlement record ${i} is not a plain object`;
+  for(const key of SETTLEMENT_FIELDS)if(!safe(t[key]))return `settlement record ${i} field ${key} is not a finite nonnegative number`;
+ }
+ return null;
+};
 const summary=w=>JSON.stringify({version:w.engine,tick:w.tick,seed:w.seed,policy:w.policy,
  totals:[w.population,w.food,w.water,w.energy,w.knowledge,w.wealth,w.infected,round(w.carbon),round(w.biodiversity)],
  towns:w.towns.map(t=>[round(t.p),round(t.food),round(t.water),round(t.energy),round(t.wealth),round(t.knowledge),round(t.infected),round(t.trait)]),
@@ -11,12 +27,13 @@ export function runCourt(world,{replayLimit=5000}={}){
  if(!world||world.engine!==ENGINE_VERSION)throw Error('Unsupported world');
  const rows=[];const check=(id,label,ok,evidence)=>rows.push({id,label,status:ok?'pass':'fail',evidence});
  const civic=civicAudit(world);
- check('G01','World schema and coordinate topology',world.sites.length===SITE_COUNT&&world.near.length===SITE_COUNT&&world.towns.length===SITE_COUNT,
-  `${world.sites.length} regions / ${world.near.length} neighbor maps`);
- check('G02','Nonnegative and finite settlement resources',world.towns.every(t=>['p','food','water','energy','wealth','knowledge','infected','trait'].every(k=>safe(t[k]))),
-  'Population, reserves, wealth, knowledge, health and inherited traits');
- check('G03','Civilization headcount reconciles',Math.abs(world.population-world.towns.reduce((a,t)=>a+t.p,0))<1e-6,
-  'Regional populations sum to world total');
+ const defect=settlementDefect(world.towns);
+ check('G01','World schema and coordinate topology',Array.isArray(world.sites)&&world.sites.length===SITE_COUNT&&Array.isArray(world.near)&&world.near.length===SITE_COUNT&&defect===null,
+  defect?`Settlement review failed: ${defect}`:`${world.sites.length} regions / ${world.near.length} neighbor maps`);
+ check('G02','Nonnegative and finite settlement resources',defect===null,
+  defect?`Settlement review failed: ${defect}`:'Every settlement is a dense plain record with finite nonnegative resources');
+ check('G03','Civilization headcount reconciles',defect===null&&Math.abs(world.population-world.towns.reduce((a,t)=>a+t.p,0))<1e-6,
+  defect?`Settlement review failed: ${defect}`:'Regional populations sum to world total');
  check('G04','Fiscal ledger remains balanced',civic.valid&&Math.abs(civic.fiscalResidual)<1e-5,
   `${civic.balancedEntries} double-entry records; residual ${civic.fiscalResidual}`);
  check('G05','Aid transfers preserve food units',civic.valid&&Math.abs(civic.foodResidual)<1e-5,
@@ -24,7 +41,8 @@ export function runCourt(world,{replayLimit=5000}={}){
  check('G06','Diplomatic graph is structurally valid',civic.valid&&new Set(world.society.corridors.map(c=>`${c.a}:${c.b}`)).size===world.society.corridors.length,
   `${world.society.corridors.length} unique cross-settlement corridors`);
  // Recreate from seed and policy rather than trusting exported/saved states.
- if(world.tick<=replayLimit){const replay=advanceWorld(createWorld(world.seed,world.policy),world.tick);
+ if(defect!==null)rows.push({id:'G07',label:'Exact seed-based replay',status:'fail',evidence:`Settlement review failed: ${defect}`});
+ else if(world.tick<=replayLimit){const replay=advanceWorld(createWorld(world.seed,world.policy),world.tick);
   check('G07','Exact seed-based replay',summary(replay)===summary(world),`Two independent runs, ${world.tick} turns, exact canonical state comparison`);
  }else rows.push({id:'G07',label:'Exact seed-based replay',status:'blocked',evidence:`Replay limit ${replayLimit} turns exceeded`});
  const seed=world.seed;const keyA=noise(seed,25,3,7),keyB=noise(seed,25,3,7);

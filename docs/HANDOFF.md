@@ -13,7 +13,7 @@ New standalone web prototype **UMBRA Ω Sovereign Worlds v4**. Entry: `index.htm
 
 **First:** obtain official UMBRA source repository and site deployment pipeline; run a baseline snapshot before integrating, make a change branch, protect original history, and verify tests/diff. No force pushes.
 
-**Second:** separate engine simulation and renderer with a proper hosted EMS build/instrumentation; use browser hardware tests, control CPU/GPU budget, avoid misleading FPS targets.
+**Second:** separate engine simulation and renderer with a proper hosted ESM build/instrumentation; use browser hardware tests, control CPU/GPU budget, avoid misleading FPS targets.
 
 **Third:** pursue research gates in `docs/ROADMAP.md`, starting with true append-only world persistence, bitemporal event provenance, empirical calibration if intended for scientific claims, and agent-based person-level models only with explicit design and independent verification.
 

@@ -41,3 +41,7 @@ Three-digit U001-U300 workflow namespace is audited separately from the four-dig
 ## UM-106 exact-replay integration — 2026-12-09
 
 For advanced `exact-replay`, call `independentReplay` with the same seed, policy and horizon. Both executions bypass the runner cache and receive the normal civic/finite-metric validation. Require distinct returned objects, equal full-state digests and deep equality, and verify that the first state did not change during the second execution. Emit a passing receipt only after these checks; sampled-output equality alone is insufficient. The CLI regression changes an existing settlement trait only after the real second simulation and verifies failure without a receipt. This protocol retains the prior synthetic-only and no-production-authorization limits.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+Run both browser suites with the Chromium revision installed by the existing `python -m playwright install --with-deps chromium` step. The browser job uses `ubuntu-24.04`; the unit job retains `ubuntu-latest`. Both smoke scripts let Playwright resolve its managed executable. Preserve all viewport, JavaScript-error, HTTP-served module, Worker and watchdog assertions. Treat dependency-install or browser-startup failure as missing browser evidence, even when unit and advanced-shard jobs pass.

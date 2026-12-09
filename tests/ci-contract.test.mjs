@@ -18,13 +18,13 @@ test('CI uses explicit read-only GitHub permissions and noncancelling evidence',
   assert.doesNotMatch(workflow, /^\s*(?:contents|actions|packages|deployments): write\s*$/m);
 });
 
-test('each required verification job has a finite nonzero timeout', () => {
-  for (const [name, max] of [['unit', 20], ['browser', 30]]) {
+test('each required verification job has a finite timeout and supported runner', () => {
+  for (const [name, max, runner] of [['unit', 20, 'ubuntu-latest'], ['browser', 30, 'ubuntu-24.04']]) {
     const body = jobBlock(name);
     const match = body.match(/^    timeout-minutes: (\d+)$/m);
     assert.ok(match, name + ' lacks a timeout');
     assert.ok(Number(match[1]) > 0 && Number(match[1]) <= max, name + ' timeout exceeds budget');
-    assert.match(body, /runs-on: ubuntu-latest/);
+    assert.equal(body.match(/^    runs-on: ([^\n]+)$/m)?.[1], runner, name + ' uses an unexpected runner');
   }
 });
 

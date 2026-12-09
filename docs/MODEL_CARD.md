@@ -97,3 +97,7 @@ Catalog enumeration correction only; no simulation rules or empirical claims cha
 ## UM-106 exact-replay integration — 2026-12-09
 
 The advanced CLI's `exact-replay` method now validates two fresh simulator executions and compares their complete returned objects through the existing `independentReplay` helper. Its receipt retains sampled digests, adds full-state SHA-256 digests, and reports two actual executions alongside one distinct parameter key. An unsampled settlement-trait divergence is rejected. This stronger comparison is specific to the advanced exact-replay method; Reality Court's separately documented checks and all deterministic world rules remain as before. Matching states establish software reproducibility within this synthetic model, not empirical accuracy, source authentication, or independent scientific replication.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+The browser verification environment now uses a named Ubuntu 24.04 runner and Playwright's managed Chromium revision. The previous hosted attempt failed at dependency installation before any application assertion. This infrastructure correction changes neither simulation mechanics nor experimental interpretation. Local launch-selection checks are not viewport, Worker, accessibility, performance or scientific-validation evidence; those browser assertions require a successful hosted run on the repaired commit.

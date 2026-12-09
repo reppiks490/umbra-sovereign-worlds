@@ -7,7 +7,6 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from shutil import which
 from threading import Thread
 from time import monotonic
 from playwright.sync_api import sync_playwright
@@ -107,7 +106,6 @@ def run():
     with serve() as url, sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
-            executable_path=which("chromium") or which("chromium-browser"),
             args=["--no-sandbox"]
         )
         try:

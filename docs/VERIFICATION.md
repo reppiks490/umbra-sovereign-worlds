@@ -56,3 +56,23 @@ node scripts/umbra_advanced_lab.mjs --id U4301 --out-dir advanced-evidence
 ```
 
 The failing-first TAP log SHA-256 is `6f48e7c38fb3a0649b4f2678e5c3e3a98deb725c6edb67699d0fbc6561daecba`; the integrated 113-test TAP log SHA-256 is `43179d7581aea32022342bf3f9c48406e28e54b475df5b2059a32960a7e22925`. These identify the observed local logs, not signatures or scientific validation.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+The first hosted run for exact-replay integration head `16d0cc697c6a7d96501166ca02e693c499cbc300` completed with twelve passing jobs and one failing browser job. [Browser job 148583082992 in run 48382237748](https://github.com/reppiks490/umbra-sovereign-worlds/actions/runs/48382237748/job/148583082992) ran on Ubuntu 26.04.1 and failed in Playwright's OS dependency installation: several font packages were unavailable, including `fonts-freefont-ttf` without an installation candidate. This failure preceded both browser scripts.
+
+Only the browser runner changes to `ubuntu-24.04`. The unit runner stays on `ubuntu-latest`, and both scripts use Playwright's managed Chromium instead of a PATH-selected executable. Existing installation commands, gates, schedules, read-only permissions and job budgets are retained.
+
+| Local check | Observed result |
+| --- | --- |
+| Revised CI contract before runner repair | 5/6 passed; browser runner expectation failed as intended |
+| CI contract after repair | 6/6 passed |
+| Complete Node v24.22.3 suite | 113/113 passed; zero failures/skips |
+| Python syntax | Both smoke scripts compile |
+| Browser-selection probe before repair | Both scripts invoked the deliberately failing PATH executable |
+| Browser-selection probe after repair | Both scripts ignored the PATH executable and resolved the managed browser |
+| Application browser assertions | Not run locally: the managed browser binary is absent |
+
+The selection probe executes the actual scripts with an intentionally failing Chromium executable temporarily placed first on PATH. It verifies process selection, not browser-page behavior. Both repaired scripts reached Playwright's managed-browser lookup and reported its absent local binary. No browser or OS package was installed for this qualification. The existing hosted browser job must still pass on the repaired commit before viewport, served-module or Worker acceptance is established.
+
+Reproduce the local code checks with `node --test --test-reporter=tap tests/ci-contract.test.mjs` and `node --test --test-reporter=tap tests/*.test.mjs`. The complete Node TAP log SHA-256 is `4efc14f1a8ed80b4365092226e86d720a68a0f44ab1a5c508bfe6384cd8ac468`. Prior local and hosted results remain tied to their recorded input commits.

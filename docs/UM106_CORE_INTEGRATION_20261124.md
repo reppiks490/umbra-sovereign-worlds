@@ -65,3 +65,11 @@ The test extends the source receipt check with cleanup and a real-simulator nega
 Node v24.22.3 full suite: baseline 111/111, integrated 113/113, zero failures/skips. Both static workflow catalogs pass (300 and 5,000), advanced schema validation passes, and all 200 registered exact-replay cases U4301–U4500 pass through the normal CLI with four-process concurrency. Each has two executions and matching full-state digests. The other 4,800 advanced cases were not executed in this qualification.
 
 Both existing browser scripts were attempted and blocked before page startup because `/usr/bin/chromium` could not execute its absent `/usr/lib/chromium/chromium` binary. Hosted verification on the published commit and independent review remain pending; no browser result, merge, deployment, empirical validation or production authority is asserted by this local record. See `docs/VERIFICATION.md` for commands and log digests.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+This continuation starts at published integration head `16d0cc697c6a7d96501166ca02e693c499cbc300`. Hosted run 48382237748 passed twelve jobs, including all ten advanced shards, and failed browser job 148583082992 before application assertions because Playwright's OS dependency install requested font packages unavailable on the selected Ubuntu 26.04.1 image.
+
+The four-file source change pins only the browser job to `ubuntu-24.04`, retains `ubuntu-latest` for unit verification, updates the per-job runner contract, and removes PATH executable overrides from both browser scripts. Exact source patch SHA-256: `66588cb90b86e4aab0725964435f3a2b6604421174a49d4f445069a9030b5a98`. Eight knowledge files receive appended records; all earlier history and the exact-replay source remain intact.
+
+Local results: CI contract RED 5/6 then GREEN 6/6; full Node v24.22.3 suite 113/113 with no skips/failures; both Python scripts compile. A controlled PATH launcher was selected by both original scripts and ignored by both repaired scripts, which resolve Playwright's managed browser. Its binary is absent locally, so hosted application-browser acceptance remains pending on the repaired commit. All existing browser assertions, installation commands, workflow permissions, schedules and budgets are preserved. No model-rule change, merge or deployment is implied.

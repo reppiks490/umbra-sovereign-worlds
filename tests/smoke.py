@@ -2,7 +2,6 @@
 The production browser site serves the exact same ES-module source and CSS as separate files.
 Run: python tests/smoke.py [--screenshots]"""
 from pathlib import Path
-from shutil import which
 from playwright.sync_api import sync_playwright
 import sys
 ROOT=Path(__file__).resolve().parent.parent
@@ -48,7 +47,7 @@ window.__lensCoverageProbe = quality => {
 
 def test():
  with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True,executable_path=which('chromium') or which('chromium-browser'),args=['--no-sandbox'])
+    browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
     html=inline()
     for width,height in [(1440,900),(390,844),(768,1024)]:
         page=browser.new_page(viewport={'width':width,'height':height},device_scale_factor=1)

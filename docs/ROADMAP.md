@@ -110,3 +110,7 @@ Hosted core verification exposed a catalog glob collision; local validators and 
 ## UM-106 exact-replay integration — 2026-12-09
 
 Advanced full-state exact replay has passed local integration qualification: 113 Node tests, both static catalogs, and all 200 registered exact-replay cases. The regression demonstrates rejection of a real simulator-state difference omitted from the former sampled comparison. Remaining gates are independent integration review and hosted unit/browser execution on the published commit; local Chromium startup was blocked by an absent binary. Broader scientific calibration, real-device measurements and deployment remain separate, unmet goals.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+The exact-replay integration's hosted run passed twelve jobs, including ten advanced shards, but its browser job stopped during dependency installation on Ubuntu 26.04.1. The browser-only Ubuntu 24.04 pin and managed-Chromium selection repair pass local contracts and the full 113-test Node suite. The remaining acceptance gate is the existing hosted browser job on the repaired commit, followed by review of its actual viewport and Worker results. No model expansion or deployment is part of this infrastructure repair.

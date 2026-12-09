@@ -81,3 +81,23 @@ Each turn `stepWorld`:
 
 - Grimm et al. (2020). [The ODD protocol: second update](https://www.jasss.org/23/2/7.html). DOI 10.18564/jasss.4259.
 - NetLogo (current manual). [BehaviorSpace](https://docs.netlogo.org/behaviorspace) — reproducible computational experiments and repeatable seeds. UMBRA does not embed NetLogo.
+
+## UM-106 replay-bound integration — 2026-11-26
+
+Reality Court's engineering gate compares selected rounded state only. A structurally valid world beyond 5,000 turns is not invalidated merely by replay-budget exhaustion; no change to world rules or scientific claims.
+
+## UM-106 corridor and PR verification - 2026-11-27
+
+Civic validity requires integer corridor endpoints 0 <= a < b < sites.length. This is structural validation only, not a change to seeded world dynamics or empirical validity.
+
+## Workflow catalog namespace correction - 2026-11-27
+
+Catalog enumeration correction only; no simulation rules or empirical claims changed.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+The advanced CLI's `exact-replay` method now validates two fresh simulator executions and compares their complete returned objects through the existing `independentReplay` helper. Its receipt retains sampled digests, adds full-state SHA-256 digests, and reports two actual executions alongside one distinct parameter key. An unsampled settlement-trait divergence is rejected. This stronger comparison is specific to the advanced exact-replay method; Reality Court's separately documented checks and all deterministic world rules remain as before. Matching states establish software reproducibility within this synthetic model, not empirical accuracy, source authentication, or independent scientific replication.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+The browser verification environment now uses a named Ubuntu 24.04 runner and Playwright's managed Chromium revision. The previous hosted attempt failed at dependency installation before any application assertion. This infrastructure correction changes neither simulation mechanics nor experimental interpretation. Local launch-selection checks are not viewport, Worker, accessibility, performance or scientific-validation evidence; those browser assertions require a successful hosted run on the repaired commit.

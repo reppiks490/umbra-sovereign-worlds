@@ -25,3 +25,23 @@ Vary each of the seven parameters in predeclared increments, then use a small fa
 ## D: Audit record
 
 Exports contain seed, engine version, policy, generated data/assumptions, and optional experiment. The optional SHA-256 value only checks local file integrity and is not a signature or externally witnessed proof. The model engine is authoritative and recomputes state on import rather than trusting a snapshot of arbitrary serialized state.
+
+## UM-106 replay-bound integration — 2026-11-26
+
+Before independent replay, reject invalid caller budgets and malformed turn metadata; cap each replay to the engine's 5,000-turn maximum. A blocked result is missing evidence, never a pass. Preserve prior seeded semantics.
+
+## UM-106 corridor and PR verification - 2026-11-27
+
+Reject negative and out-of-range corridor endpoints at civic audit and G06 even when replay is blocked. PR qualification invokes core verification with read-only permissions; preserve existing schedules and bounds.
+
+## Workflow catalog namespace correction - 2026-11-27
+
+Three-digit U001-U300 workflow namespace is audited separately from the four-digit advanced namespace. Retain independent validation of both catalogs.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+For advanced `exact-replay`, call `independentReplay` with the same seed, policy and horizon. Both executions bypass the runner cache and receive the normal civic/finite-metric validation. Require distinct returned objects, equal full-state digests and deep equality, and verify that the first state did not change during the second execution. Emit a passing receipt only after these checks; sampled-output equality alone is insufficient. The CLI regression changes an existing settlement trait only after the real second simulation and verifies failure without a receipt. This protocol retains the prior synthetic-only and no-production-authorization limits.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+Run both browser suites with the Chromium revision installed by the existing `python -m playwright install --with-deps chromium` step. The browser job uses `ubuntu-24.04`; the unit job retains `ubuntu-latest`. Both smoke scripts let Playwright resolve its managed executable. Preserve all viewport, JavaScript-error, HTTP-served module, Worker and watchdog assertions. Treat dependency-install or browser-startup failure as missing browser evidence, even when unit and advanced-shard jobs pass.

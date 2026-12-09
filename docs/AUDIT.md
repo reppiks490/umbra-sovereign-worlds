@@ -27,3 +27,27 @@ Limitations of verification: scripts are served inline in the browser smoke test
 ## Permission / account boundaries
 
 No financial account, broker, wallet or private files used. No source keys accessed. No trades, API writes, paid model tasks, or changes to the user-provided `chatgpt.site` project. No GitHub source writes performed for UMBRA in this release. MagicPath external-agent quota was exhausted and not bypassed. No claims of multiple independent coding agents executing when they did not.
+
+## UM-106 replay-bound integration — 2026-11-26
+
+New isolated native software qualification at UM-106 parent: 74/74 after bounded replay correction. Original live three-route site and browser storage unchanged. Real-device/browser performance and public deployment remain unqualified.
+
+## UM-106 corridor and PR verification - 2026-11-27
+
+Local Node v26.13.0 full suite 111/111 (no failures/skips); both new tests failed before repair. Native log SHA256: 1D06858E98139CBFCF7E197F26B1ADB6E83DEDE1A16D173553346C67D490210C. Browser and hosted jobs on candidate head not yet verified; no independent scientific validation, deployment, data-rights expansion or trading changes.
+
+## Workflow catalog namespace correction - 2026-11-27
+
+Native RED catalog mismatch 5300 vs 300; GREEN both static catalogs valid, zero reported errors; 300/300 synthetic audit, SHA256 D35AF27F1F2E11A96C6C21E7D8D9F8379538E83E70204CECAA99DE080B1A1B23. Hosted rerun and independent review still required.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+At integration parent `f6778bc26fbf786ec0a3310d7721a320fcf3dafb`, both new exact-replay CLI tests failed before repair. A temporary wrapper called the actual simulator twice and changed only the second world's existing `towns[0].trait`; the old sampled comparison exited successfully and wrote a passing receipt. The imported PR #51 script now rejects that difference before writing evidence. Both temporary output and simulator fixtures are removed after testing.
+
+Node v24.22.3 qualification: original suite 111/111; integrated suite 113/113, no failures or skips. Static catalogs passed 300/300 and 5,000/5,000 definitions, and all 200 registered exact-replay cases passed. Both browser scripts were attempted but stopped before page startup because the local Chromium launcher had no browser binary at `/usr/lib/chromium/chromium`. Browser assertions and hosted execution on the eventual commit remain unverified. This change supplies no empirical validation or deployment evidence.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+Hosted run [48382237748, browser job 148583082992](https://github.com/reppiks490/umbra-sovereign-worlds/actions/runs/48382237748/job/148583082992) at commit `16d0cc697c6a7d96501166ca02e693c499cbc300` used Ubuntu 26.04.1. Playwright's dependency installation failed with missing font packages and no installation candidate for `fonts-freefont-ttf`; no browser assertions ran. The other twelve jobs, including ten advanced shards, passed.
+
+The bounded repair pins only the browser job to `ubuntu-24.04` and removes PATH-based executable overrides from both smoke scripts. Local checks pass 6/6 CI contracts, 113/113 complete Node tests and both Python syntax checks. A controlled executable on PATH was invoked by both original scripts and ignored by both repaired scripts. The managed browser is absent locally, so that probe establishes browser selection only. Hosted browser acceptance on the repaired commit remains pending; prior browser records remain historical.

@@ -72,3 +72,23 @@ The project makes **no trading, profit, policy recommendation, real-world predic
 
 - Grimm et al., [ODD protocol for describing agent-based and other simulation models, second update](https://www.jasss.org/23/2/7.html) (2020). This documentation uses ODD-inspired reporting; **the current engine is an aggregate model, not a micro-agent ABM**.
 - NetLogo, [BehaviorSpace experimental methodology](https://docs.netlogo.org/behaviorspace) and documented random-seed experiments. UMBRA implements its own seeded experiments, not NetLogo or BehaviorSpace.
+
+## UM-106 replay-bound integration — 2026-11-26
+
+Reality Court validates nonnegative safe-integer turns and replay budgets; its single replay is capped at 5,000 turns. Longer valid worlds are reported as replay-blocked, not corrupt. See the integrated verification record.
+
+## UM-106 corridor and PR verification - 2026-11-27
+
+Reality Court rejects out-of-range corridor endpoints. The advanced PR qualification calls the reusable core unit/browser workflow; hosted execution remains to be verified.
+
+## Workflow catalog namespace correction - 2026-11-27
+
+The original 300 and advanced 5,000 manual workflow catalogs have separate ID-width validation.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+The advanced laboratory's `exact-replay` method now uses the existing independent replay runner to compare two complete simulated world states. Receipts retain their sampled digests and add both full-state digests and an explicit count of two executions for one parameter key. Local qualification passed 113 Node tests, both static workflow catalogs, and all 200 registered exact-replay cases. The new CLI regression rejects a settlement-state difference that the previous sampled comparison accepted. See `docs/VERIFICATION.md` for provenance and remaining browser/hosted gates. These are synthetic software checks; world rules and scientific-validation status are unchanged.
+
+## UM-106 hosted browser compatibility — 2026-12-09
+
+The browser job now uses Ubuntu 24.04 and the Chromium revision installed by Playwright; the unit job remains on `ubuntu-latest`. This addresses a hosted dependency-install failure on Ubuntu 26.04.1 before browser tests could start. Local verification passes 113 Node tests and confirms both smoke scripts ignore an unrelated Chromium executable on PATH. Browser application acceptance remains pending the next hosted run; see `docs/VERIFICATION.md`.

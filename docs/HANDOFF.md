@@ -38,3 +38,9 @@ Parent 279392ba62a7654c763d5c477dbf7b79709fae01; isolated Windows checkout via L
 ## Workflow catalog namespace correction - 2026-11-27
 
 At parent 44e9485517f4fe8777ee8d607e8bd5893fd08b55 hosted run 46037014966 unit job 140634868672 failed at the 300-workflow validator after Node passed. Native reproduction: expected 300, found 5300. Scoped glob to three-digit IDs; both catalogs pass 300/300 and 5000/5000, 300/300 synthetic cases pass. No workflow removed.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+Continue the existing integration PR #25 from `f6778bc26fbf786ec0a3310d7721a320fcf3dafb`. The advanced script is an exact import from PR #51 head `f457eec7a73de531a43d2b3072fbe382eddab2c9`; its existing replay helper and placebo path are preserved. The new CLI tests extend that source's receipt check with cleanup and a failing-first divergence in an unsampled settlement trait. Local Node qualification is 113/113, both catalogs pass, and U4301–U4500 pass with two independent full-state executions each.
+
+Next gates are independent review and hosted verification of the published integration commit, including the existing inline and HTTP-served browser/Worker suites. Local browser attempts were blocked at Chromium startup, before any application assertion. Detailed source blobs and observed results are recorded in `docs/UM106_CORE_INTEGRATION_20261124.md` and `docs/VERIFICATION.md`. Retain the existing draft and its history; this record does not authorize deployment or change scientific status.

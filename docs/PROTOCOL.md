@@ -37,3 +37,7 @@ Reject negative and out-of-range corridor endpoints at civic audit and G06 even 
 ## Workflow catalog namespace correction - 2026-11-27
 
 Three-digit U001-U300 workflow namespace is audited separately from the four-digit advanced namespace. Retain independent validation of both catalogs.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+For advanced `exact-replay`, call `independentReplay` with the same seed, policy and horizon. Both executions bypass the runner cache and receive the normal civic/finite-metric validation. Require distinct returned objects, equal full-state digests and deep equality, and verify that the first state did not change during the second execution. Emit a passing receipt only after these checks; sampled-output equality alone is insufficient. The CLI regression changes an existing settlement trait only after the real second simulation and verifies failure without a receipt. This protocol retains the prior synthetic-only and no-production-authorization limits.

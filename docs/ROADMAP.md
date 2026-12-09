@@ -106,3 +106,7 @@ Native corridor and CI contract regressions repaired; 111/111 Node tests pass. R
 ## Workflow catalog namespace correction - 2026-11-27
 
 Hosted core verification exposed a catalog glob collision; local validators and all 300 synthetic cases pass after correction. Exact-head hosted requalification remains pending.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+Advanced full-state exact replay has passed local integration qualification: 113 Node tests, both static catalogs, and all 200 registered exact-replay cases. The regression demonstrates rejection of a real simulator-state difference omitted from the former sampled comparison. Remaining gates are independent integration review and hosted unit/browser execution on the published commit; local Chromium startup was blocked by an absent binary. Broader scientific calibration, real-device measurements and deployment remain separate, unmet goals.

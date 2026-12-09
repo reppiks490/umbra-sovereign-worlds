@@ -46,3 +46,22 @@ Source-pinned PR #9 7b71f16eac35063ec56c2675677c3e334dcdec44 (index.html, observ
 Sources: PR #14 4851f48db2ab418c435eb7ae133a6b54496e74ab and PR #22 1a7358b7f1e523870ca06fbe93f09698bbae22a7. Imported exact new regressions and narrowly applied source hunks; retained the integrated civic validity/settlement guards and archive-compatible sorted policy summary. Combined RED 0/3, GREEN 3/3. Full native Windows Node 109/109, zero failures/skips, diff check passed. Strict paired seed contract is nonzero uint32. G01 requires dense topology and valid geometry/neighbor maps; G07 blocks malformed topology and compares seeded topology. No engine rules changed for valid seeds, no main merge or deployment.
 
 Native stack compatibility against prior core eb8e9c8: exact #26, #27 and cumulative #33 source tests passed 30/30 Node and 5/5 Python acquisition policy tests. This is fixture and actual synthetic simulator evidence, not live model inference, checkpoint evaluation, hosted transport or production authority.
+
+## 2026-12-09 — full-state exact-replay reconciliation
+
+This candidate continues existing integration PR #25 at `f6778bc26fbf786ec0a3310d7721a320fcf3dafb`. The advanced script and independent replay helper at that parent exactly matched PR #51's parent `8d56d6420d9ced1bb6945a88c106707f2daa8df6`, so the source fix from PR #51 head `f457eec7a73de531a43d2b3072fbe382eddab2c9` applies without adapting simulation behavior.
+
+| Provenance item | Git blob or SHA-256 |
+| --- | --- |
+| Advanced script before import | `895591401c4ba0560bb44b3bb912e4e9bcbee8c9` |
+| Advanced script after exact import | `bf8373b99ee20a1a765b6e5c6c45fd3742014f47` |
+| Existing replay helper, unchanged | `4e1df91259ac98018c597253d71a14b9732866ee` |
+| Original PR #51 CLI test | `90c970699466a74565f8aa9b8f51924ae1327f13` |
+| Extended integration CLI test | `bbbb7be9084b84277c7ea8f0bd4c4fedb73c4663` |
+| Exact imported script patch SHA-256 | `73cd9769ca2d7fa75b873ec1e2d10d997ded09430436bcef3b2239caef35121b` |
+
+The test extends the source receipt check with cleanup and a real-simulator negative control: modifying an existing unsampled settlement trait in the second world makes the old CLI pass incorrectly and the imported full-state comparison fail before evidence is written. Both regressions failed on the original script and pass after import. Existing placebo behavior, replay helper, engine, civic rules, UI and workflow definitions are preserved.
+
+Node v24.22.3 full suite: baseline 111/111, integrated 113/113, zero failures/skips. Both static workflow catalogs pass (300 and 5,000), advanced schema validation passes, and all 200 registered exact-replay cases U4301–U4500 pass through the normal CLI with four-process concurrency. Each has two executions and matching full-state digests. The other 4,800 advanced cases were not executed in this qualification.
+
+Both existing browser scripts were attempted and blocked before page startup because `/usr/bin/chromium` could not execute its absent `/usr/lib/chromium/chromium` binary. Hosted verification on the published commit and independent review remain pending; no browser result, merge, deployment, empirical validation or production authority is asserted by this local record. See `docs/VERIFICATION.md` for commands and log digests.

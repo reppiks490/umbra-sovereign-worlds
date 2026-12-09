@@ -93,3 +93,7 @@ Civic validity requires integer corridor endpoints 0 <= a < b < sites.length. Th
 ## Workflow catalog namespace correction - 2026-11-27
 
 Catalog enumeration correction only; no simulation rules or empirical claims changed.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+The advanced CLI's `exact-replay` method now validates two fresh simulator executions and compares their complete returned objects through the existing `independentReplay` helper. Its receipt retains sampled digests, adds full-state SHA-256 digests, and reports two actual executions alongside one distinct parameter key. An unsampled settlement-trait divergence is rejected. This stronger comparison is specific to the advanced exact-replay method; Reality Court's separately documented checks and all deterministic world rules remain as before. Matching states establish software reproducibility within this synthetic model, not empirical accuracy, source authentication, or independent scientific replication.

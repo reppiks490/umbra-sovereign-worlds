@@ -39,3 +39,9 @@ Local Node v26.13.0 full suite 111/111 (no failures/skips); both new tests faile
 ## Workflow catalog namespace correction - 2026-11-27
 
 Native RED catalog mismatch 5300 vs 300; GREEN both static catalogs valid, zero reported errors; 300/300 synthetic audit, SHA256 D35AF27F1F2E11A96C6C21E7D8D9F8379538E83E70204CECAA99DE080B1A1B23. Hosted rerun and independent review still required.
+
+## UM-106 exact-replay integration — 2026-12-09
+
+At integration parent `f6778bc26fbf786ec0a3310d7721a320fcf3dafb`, both new exact-replay CLI tests failed before repair. A temporary wrapper called the actual simulator twice and changed only the second world's existing `towns[0].trait`; the old sampled comparison exited successfully and wrote a passing receipt. The imported PR #51 script now rejects that difference before writing evidence. Both temporary output and simulator fixtures are removed after testing.
+
+Node v24.22.3 qualification: original suite 111/111; integrated suite 113/113, no failures or skips. Static catalogs passed 300/300 and 5,000/5,000 definitions, and all 200 registered exact-replay cases passed. Both browser scripts were attempted but stopped before page startup because the local Chromium launcher had no browser binary at `/usr/lib/chromium/chromium`. Browser assertions and hosted execution on the eventual commit remain unverified. This change supplies no empirical validation or deployment evidence.
